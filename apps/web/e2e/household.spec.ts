@@ -16,12 +16,9 @@ test.describe("Household Management", () => {
     // Should see household name or dashboard content (not redirected to login)
     await expect(authenticatedPage).not.toHaveURL(/login/);
 
-    // Should see the test household name or dashboard UI
-    await expect(
-      authenticatedPage.getByText(new RegExp(testData.household.name, "i")).or(
-        authenticatedPage.getByText(/dashboard|husstand|familie/i)
-      )
-    ).toBeVisible({ timeout: 10000 });
+    // The dashboard redirects to the first child; the first load also waits for the dev server to compile
+    await expect(authenticatedPage).toHaveURL(new RegExp(`/dashboard/${testData.child.id}`), { timeout: 30000 });
+    await expect(quickAction(authenticatedPage, "Søvn")).toBeVisible({ timeout: 15000 });
   });
 
   test("can navigate to child profile", async ({

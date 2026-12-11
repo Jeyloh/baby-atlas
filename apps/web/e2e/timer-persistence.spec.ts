@@ -77,16 +77,7 @@ test.describe("Timer Persistence", () => {
       quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
 
-    // Look for a timer display showing some elapsed time
-    const timerText = await authenticatedPage
-      .locator('[class*="font-mono"], [class*="timer"]')
-      .first()
-      .textContent()
-      .catch(() => null);
-
-    // Timer should show at least some time
-    if (timerText) {
-      expect(timerText).toMatch(/\d/);
-    }
+    // The running quick action shows the elapsed time (m:ss)
+    await expect(quickAction(authenticatedPage, "Stopp Søvn")).toContainText(/\d+:\d{2}/);
   });
 });
