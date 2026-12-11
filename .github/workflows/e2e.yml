@@ -3,7 +3,7 @@ name: E2E Tests
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, fix/e2e-ci]
 
 jobs:
   e2e:
@@ -38,7 +38,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - name: Install Playwright Browsers
-        run: pnpm exec playwright install --with-deps chromium
+        run: pnpm --filter @baby-atlas/web exec playwright install --with-deps chromium
 
       - name: Generate Prisma Client
         run: pnpm db:generate
@@ -57,7 +57,7 @@ jobs:
           AUTH_SECRET: test-secret-for-ci-only
 
       - name: Run E2E Tests
-        run: pnpm test:e2e
+        run: pnpm test:e2e --project=chromium
         env:
           DATABASE_URL: postgresql://postgres:postgres@localhost:5432/baby_atlas_test
           DIRECT_URL: postgresql://postgres:postgres@localhost:5432/baby_atlas_test
