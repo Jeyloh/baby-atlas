@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures/auth";
 import { cleanupTestData } from "./fixtures/database";
+import { quickAction } from "./fixtures/home";
 
 test.describe("Household Management", () => {
   test.afterEach(async ({ authenticatedPage }) => {
@@ -73,7 +74,7 @@ test.describe("Child Management", () => {
 
     // Should have tracking buttons
     await expect(
-      authenticatedPage.getByRole("button", { name: /søvn|dupp/i })
+      quickAction(authenticatedPage, "Søvn")
     ).toBeVisible({ timeout: 10000 });
   });
 });

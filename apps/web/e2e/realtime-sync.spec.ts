@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures/auth";
 import { cleanupTestData } from "./fixtures/database";
+import { quickAction, toast } from "./fixtures/home";
 
 test.describe("Realtime Updates", () => {
   test.afterEach(async ({ authenticatedPage }) => {
@@ -8,20 +9,11 @@ test.describe("Realtime Updates", () => {
 
   test("diaper log completes successfully", async ({ authenticatedPage, testData }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
-
-    // Should not be redirected to login
     await expect(authenticatedPage).not.toHaveURL(/login/);
 
-    // Log a diaper
-    const wetButton = authenticatedPage.getByRole("button", { name: /^tisse$/i });
-    await expect(wetButton).toBeVisible({ timeout: 10000 });
-    await wetButton.click();
+    await quickAction(authenticatedPage, "Tissebleie").click({ timeout: 10000 });
 
-    // Wait for action to complete
-    await authenticatedPage.waitForTimeout(1000);
-
-    // Button should still be enabled (action completed)
-    await expect(wetButton).toBeEnabled();
+    await expect(authenticatedPage.getByRole("button", { name: "Angre" }).first()).toBeVisible({ timeout: 5000 });
   });
 
   test("bottle feeding log completes successfully", async ({
@@ -30,21 +22,10 @@ test.describe("Realtime Updates", () => {
   }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
 
-    // Log a bottle feeding
-    const bottleButton = authenticatedPage.getByRole("button", { name: /^flaske$/i });
-    await expect(bottleButton).toBeVisible({ timeout: 10000 });
-    await bottleButton.click();
+    await quickAction(authenticatedPage, "Flaske").click({ timeout: 10000 });
+    await authenticatedPage.getByRole("dialog").getByRole("button", { name: "Lagre" }).click();
 
-    // Fill in amount
-    const amountInput = authenticatedPage.getByLabel(/mengde/i);
-    await expect(amountInput).toBeVisible({ timeout: 5000 });
-    await amountInput.fill("150");
-
-    // Submit
-    await authenticatedPage.getByRole("button", { name: /logg flaske/i }).click();
-
-    // Dialog should close
-    await expect(amountInput).not.toBeVisible({ timeout: 5000 });
+    await expect(toast(authenticatedPage, "Flaskemåltid registrert")).toBeVisible({ timeout: 5000 });
   });
 });
 
@@ -55,52 +36,30 @@ test.describe("Optimistic Updates", () => {
 
   test("timer starts quickly", async ({ authenticatedPage, testData }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
-
-    // Should not be redirected to login
     await expect(authenticatedPage).not.toHaveURL(/login/);
 
-    // Start measuring time
-    const startTime = Date.now();
-
-    // Click to start timer
-    const sleepButton = authenticatedPage.getByRole("button", { name: /^søvn$/i });
+    const sleepButton = quickAction(authenticatedPage, "Søvn");
     await expect(sleepButton).toBeVisible({ timeout: 10000 });
+
+    const startTime = Date.now();
     await sleepButton.click();
 
-    const napButton = authenticatedPage.getByRole("button", { name: /^dupp$/i });
-    await expect(napButton).toBeVisible({ timeout: 5000 });
-    await napButton.click();
-
-    // Timer should appear quickly (use first() as there may be multiple stop buttons)
-    await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
-    ).toBeVisible({ timeout: 3000 });
-
-    const elapsed = Date.now() - startTime;
-
-    // Should be reasonably fast
-    expect(elapsed).toBeLessThan(5000);
+    // Quick actions update the screen before the server answers
+    await expect(quickAction(authenticatedPage, "Stopp Søvn")).toBeVisible({ timeout: 3000 });
+    expect(Date.now() - startTime).toBeLessThan(3000);
   });
 
   test("diaper log action completes quickly", async ({ authenticatedPage, testData }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
-
-    // Should not be redirected to login
     await expect(authenticatedPage).not.toHaveURL(/login/);
 
-    const startTime = Date.now();
-
-    // Log diaper
-    const wetButton = authenticatedPage.getByRole("button", { name: /^tisse$/i });
+    const wetButton = quickAction(authenticatedPage, "Tissebleie");
     await expect(wetButton).toBeVisible({ timeout: 10000 });
+
+    const startTime = Date.now();
     await wetButton.click();
 
-    // Wait for action to complete
-    await authenticatedPage.waitForTimeout(500);
-
-    const elapsed = Date.now() - startTime;
-
-    // Should be reasonably fast
-    expect(elapsed).toBeLessThan(5000);
+    await expect(authenticatedPage.getByRole("button", { name: "Angre" }).first()).toBeVisible({ timeout: 3000 });
+    expect(Date.now() - startTime).toBeLessThan(3000);
   });
 });

@@ -1,5 +1,6 @@
 import { test, expect } from "./fixtures/auth";
 import { cleanupTestData } from "./fixtures/database";
+import { quickAction } from "./fixtures/home";
 
 test.describe("Timer Persistence", () => {
   test.afterEach(async ({ authenticatedPage }) => {
@@ -13,14 +14,11 @@ test.describe("Timer Persistence", () => {
     await expect(authenticatedPage).not.toHaveURL(/login/);
 
     // Start a sleep timer
-    const sleepButton = authenticatedPage.getByRole("button", { name: /søvn/i });
-    await expect(sleepButton).toBeVisible({ timeout: 10000 });
-    await sleepButton.click();
-    await authenticatedPage.getByRole("button", { name: /dupp/i }).click();
+    await quickAction(authenticatedPage, "Søvn").click({ timeout: 10000 });
 
     // Verify timer is running
     await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
+      quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
 
     // Refresh the page
@@ -28,22 +26,19 @@ test.describe("Timer Persistence", () => {
 
     // Timer should still be running after refresh
     await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
+      quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
   });
 
   test("timer persists in localStorage", async ({ authenticatedPage, testData }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
 
-    // Start a timer
-    const sleepButton = authenticatedPage.getByRole("button", { name: /søvn/i });
-    await expect(sleepButton).toBeVisible({ timeout: 10000 });
-    await sleepButton.click();
-    await authenticatedPage.getByRole("button", { name: /dupp/i }).click();
+    // Start a sleep timer
+    await quickAction(authenticatedPage, "Søvn").click({ timeout: 10000 });
 
     // Wait for timer to be visible
     await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
+      quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
 
     // Check localStorage
@@ -63,15 +58,12 @@ test.describe("Timer Persistence", () => {
   }) => {
     await authenticatedPage.goto(`/dashboard/${testData.child.id}`);
 
-    // Start a timer
-    const sleepButton = authenticatedPage.getByRole("button", { name: /søvn/i });
-    await expect(sleepButton).toBeVisible({ timeout: 10000 });
-    await sleepButton.click();
-    await authenticatedPage.getByRole("button", { name: /dupp/i }).click();
+    // Start a sleep timer
+    await quickAction(authenticatedPage, "Søvn").click({ timeout: 10000 });
 
     // Wait for timer
     await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
+      quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
 
     // Wait a few seconds
@@ -82,7 +74,7 @@ test.describe("Timer Persistence", () => {
 
     // Timer should still be visible
     await expect(
-      authenticatedPage.getByRole("button", { name: /stopp/i }).first()
+      quickAction(authenticatedPage, "Stopp Søvn")
     ).toBeVisible({ timeout: 5000 });
 
     // Look for a timer display showing some elapsed time
