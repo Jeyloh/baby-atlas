@@ -61,7 +61,7 @@ describe("checkupRouter", () => {
   describe("setScheduled", () => {
     it("books a time", async () => {
       prismaMock.checkupRecord.upsert.mockResolvedValue({} as never);
-      const scheduledAt = new Date("2026-11-03T08:30:00Z");
+      const scheduledAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000);
 
       await createCaller(createTestContext()).setScheduled({
         childId,
